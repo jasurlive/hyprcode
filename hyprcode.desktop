@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=hyprcode
+Comment=Small, fast code editor
+Exec=hyprcode %F
+Terminal=true
+Icon=accessories-text-editor
+Categories=Development;TextEditor;
+MimeType=text/plain;
