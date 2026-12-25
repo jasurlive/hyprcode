@@ -17,13 +17,14 @@ cd hyprcode && ./install.sh
 ```
 
 Any Linux: Arch, Debian, Ubuntu, Fedora, openSUSE, Alpine, Void, and the old server nobody dares to reboot.
-It asks before installing anything. Remove it with `./install.sh --uninstall`. No hard feelings.
+It asks before installing anything. `./uninstall.sh` removes it with its settings, history and backups of unsaved files, after showing you the list. No hard feelings.
 
 ## Use
 
 ```bash
-hc                  # open this folder
+hc                  # explore this folder
 hc file.py          # open a file
+hc *                # open every file here
 hc file.py:20       # open at line 20
 git diff | hc -     # read from a pipe
 ```

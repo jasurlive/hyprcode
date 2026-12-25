@@ -186,7 +186,7 @@ def bad_regex(c): c.w('a.txt', 'x\n'); t = c.run('a.txt'); t.send('C-f', 'A-r');
 # ── pickers ──
 @test
 def file_picker(c):
-    c.w('src/menu.c', 'MENU\n'); c.w('src/main_extra_nice_u.c', 'x\n'); c.w('node_modules/menu.js', 'x\n'); c.w('.env', 'K=1\n'); t = c.run('.'); assert t.until('menu.c'); s = t.text(); assert '.env' in s and 'node_modules' not in s, s
+    c.w('src/menu.c', 'MENU\n'); c.w('src/main_extra_nice_u.c', 'x\n'); c.w('node_modules/menu.js', 'x\n'); c.w('.env', 'K=1\n'); t = c.run('.'); t.send('C-p'); assert t.until('menu.c'); s = t.text(); assert '.env' in s and 'node_modules' not in s, s
     t.type('menu'); assert 'main_extra' not in t.text() and 'MENU' in t.text(), t.text(); t.send('ret'); assert 'src/menu.c' in t.text() and 'INSERT' in t.text(), t.text()
 @test
 def grep(c):
@@ -198,6 +198,12 @@ def palette(c): c.w('a.txt', 'b\na\n'); t = c.run('a.txt'); t.send('C-a', 'C-S-p
 def explorer(c):
     c.w('d/one.txt', '1\n'); t = c.run('d/one.txt'); t.send('C-e'); assert 'd/' in t.text(); t.send('ret'); assert 'one.txt' in t.text(); t.send('C-n'); t.type('sub/new.py'); t.send('ret'); assert os.path.exists(c.p + '/d/sub/new.py') and 'python' in t.text(), t.text()
     t.send('C-e', 'ret'); t.type('one'); t.send('f2', 'C-a'); t.type('two.txt'); t.send('ret'); assert os.path.exists(c.p + '/d/two.txt') and not os.path.exists(c.p + '/d/one.txt'), t.text(); t.type('two'); t.send('home', 'C-a', 'bs', 'down', 'del'); assert 'trash' in t.text(), t.text(); t.type('y'); assert os.listdir(c.d + '/data/Trash/files') == ['two.txt'], t.text()
+@test
+def starts_in_explorer(c):
+    c.w('a.txt', 'AAA\n'); c.w('b.txt', 'b\n'); c.w('d/deep.txt', 'x\n')
+    t = c.run(); assert 'Ctrl+N new' in t.text() and 'd/' in t.text() and 'b.txt' in t.text(), t.text(); t.type('a.t'); t.send('ret'); assert 'AAA' in t.text() and 'Ctrl+N new' not in t.text(), t.text()
+    t = c.run('d'); assert 'Ctrl+N new' in t.text() and 'deep.txt' in t.text() and 'b.txt' not in t.text(), t.text()
+    t = c.run('a.txt', 'b.txt', 'd'); assert 'Ctrl+N new' not in t.text() and 'a.txt' in t.row(0) and 'b.txt' in t.row(0), t.text()    # hc *
 @test
 def tabs(c):
     c.w('a.txt', 'a\n'); c.w('b.txt', 'b\n'); t = c.run('a.txt', 'b.txt'); assert 'a.txt' in t.row(0) and 'b.txt' in t.row(0); t.send('C-right'); t.type('X'); assert '●' in t.row(0); t.send('C-s', 'C-w'); assert c.r('b.txt') == 'Xb\n' and 'b.txt' not in t.text().replace('Saved b.txt', ''), t.text(); t.send('C-S-t'); assert 'b.txt' in t.text()
@@ -258,6 +264,15 @@ def git_marks(c):
     g = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=c.p, check=True, capture_output=True, env=c.env); g('init', '-b', 'trunk'); c.w('a.txt', 'a\nb\nc\nd\n'); g('add', '.'); g('commit', '-m', 'x')
     t = c.run('a.txt'); assert t.until('trunk'), t.text(); t.send('down'); t.type('X'); t.pump(0.3); assert '▎' in t.row(1), t.text(); t.send('C-home', 'A-j', 'esc', ':'); t.type('reset-change'); t.send('ret', 'C-s'); assert c.r('a.txt') == 'a\nb\nc\nd\n', c.r('a.txt')
     g('config', 'x.y', 'z'); t.send('esc'); t.type('Q'); t.send('C-s'); g('commit', '-am', 'y'); t.pump(0.4); assert '▎' not in t.text(), t.text()
+@test
+def change_colors_percentage(c):
+    g = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=c.p, check=True, capture_output=True, env=c.env); g('init', '-b', 'trunk')
+    L = ['line%d' % i for i in range(41)]; c.w('a.txt', '\n'.join(L)); g('add', '.'); g('commit', '-m', 'x')
+    L[10] = 'CHANGED'; L[30:30] = ['ADDED']; del L[20]; c.w('a.txt', '\n'.join(L)); t = c.run('a.txt'); t.pump(0.4); s = []
+    def fg(): x = t.row(29).index('%'); return t.g[29][x][1]
+    s.append(fg())
+    for _ in range(3): t.send('A-j'); s.append(fg())
+    assert len(set(s)) == 4, (s, t.text()); t.send('down'); t.send('down'); assert fg() == s[0], (s, t.text())
 @test
 def pipes(c): c.w('a.txt', 'b\na\n'); t = c.run('a.txt'); t.send('C-a', 'esc', ':'); t.type('pipe sort -r | tr a-z A-Z'); t.send('ret'); t.pump(0.3); t.send('C-s'); assert c.r('a.txt') == 'B\nA\n', c.r('a.txt')
 @test

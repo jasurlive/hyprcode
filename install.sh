@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # hyprcode installer. Builds, then copies to ~/.local. Works on any Linux.
 #   -y            say yes to everything
-#   --uninstall   remove it (your settings stay)
+# To remove it: ./uninstall.sh
 set -eu
 cd "$(dirname "$(readlink -f "$0")")"
 
-YES=0 REMOVE=0
+YES=0
 for a in "$@"; do
   case $a in
     -y|--yes) YES=1 ;;
-    --uninstall) REMOVE=1 ;;
     -h|--help) sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $a (see --help)"; exit 2 ;;
   esac
@@ -18,12 +17,6 @@ say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 CC=${CC:-cc}
 ready() { have make && have "$CC" && printf '#define PCRE2_CODE_UNIT_WIDTH 8\n#include <pcre2.h>\nint main(void){return 0;}\n' | "$CC" -x c - -o /dev/null -lpcre2-8 2>/dev/null; }
-
-if [ $REMOVE = 1 ]; then
-  if have make; then make -s uninstall; else rm -f ~/.local/bin/hyprcode ~/.local/bin/hc ~/.local/share/applications/hyprcode.desktop; fi
-  say "Removed. Settings are still in ${XDG_CONFIG_HOME:-$HOME/.config}/hyprcode"
-  exit 0
-fi
 
 if ! ready; then
   if   have pacman;       then GET="pacman -S --needed gcc make pkgconf pcre2"

@@ -531,7 +531,9 @@ static void draw_status(void) {
     if (b->crlf) r = right(r, th.muted, 0, "CRLF");
     size_t p = cur_pos(b, psel(v)); int line = tx_line(&b->t, p), n = tx_lines(&b->t), col = 1;
     for (size_t q = tx_bol(&b->t, line), lim = MIN(p, q + 100000); q < lim; q = tx_next(&b->t, q)) col++;
-    r = right(r, th.muted, 0, "%d:%d  %d%%", line + 1, col, n > 1 ? line * 100 / (n - 1) : 100);
+    int mk = line < b->marks.n ? b->marks.v[line] : 0;   // on a git change the percentage takes its colour
+    r = right(r, mk == 1 ? th.green : mk == 2 ? th.blue : mk ? th.red : th.muted, mk ? AT_UNDER : 0, "%d%%", n > 1 ? line * 100 / (n - 1) : 100);
+    r = right(r, th.muted, 0, "%d:%d", line + 1, col);
     if (v->s.n > 1) r = right(r, th.accent, AT_BOLD, "%d sels", v->s.n);
     else if (sto(psel(v)) - sfrom(psel(v)) > (ed.mode == INSERT ? 0u : 1u)) {
         size_t a = sfrom(psel(v)), z = sto(psel(v)); int nl = tx_line(&b->t, z) - tx_line(&b->t, a);

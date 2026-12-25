@@ -373,6 +373,7 @@ bool picker_key(Key k) {
     if (k.k == K_ESC || (k.m == MOD_C && (k.k == 'c' || k.k == 'q'))) { if (themewas) theme_set(themewas); picker_close(); return true; }
     if (k.k == K_RET) { accept(k.m & MOD_A); return true; }
     if (k.m == MOD_C && k.k == '\\') { accept(true); return true; }
+    if (kind == PK_EXPLORE && k.m == MOD_C && k.k == 'p') { run_action("files", false); return true; }
     int d = k.k == K_DOWN || (k.k == K_TAB && !k.m) || (k.m == MOD_C && (k.k == 'n' || k.k == 'j') && kind != PK_EXPLORE) ? 1 : k.k == K_UP || k.k == K_TAB || (k.m == MOD_C && (k.k == 'p' || k.k == 'k')) ? -1 : k.k == K_PGDN ? page : k.k == K_PGUP ? -page : 0;
     if (d) { if (n) { sel = abs(d) == 1 ? (sel + d + n) % n : CLAMP(sel + d, 0, n - 1); moved = true; preview_theme(); } return true; }
     if (k.m == MOD_C && (k.k == K_HOME || k.k == K_END)) { sel = k.k == K_HOME ? 0 : MAX(0, n - 1); moved = true; return true; }
@@ -466,7 +467,7 @@ void picker_draw(void) {
         }
     }
     if (!idx.n && !busy) text(ly, lx + 1, lw - 2, kind == PK_GREP && q.s.n < 2 && !isre ? "Type to search. Alt+R regex" : kind == PK_EXPLORE && !items.n ? "Empty folder. Ctrl+N new file" : "Nothing found", -1, (Style){th.faint, th.bg, 0, 0});
-    if (kind == PK_EXPLORE && w > 48) text(y + H - 1, x + 2, w - 4, " Ctrl+N new  F2 rename  Del trash  Backspace up ", -1, (Style){th.faint, th.bg, 0, 0});
+    if (kind == PK_EXPLORE && w > 48) text(y + H - 1, x + 2, w - 4, w > 62 ? " Ctrl+P find  Ctrl+N new  F2 rename  Del trash  Backspace up " : " Ctrl+N new  F2 rename  Del trash  Backspace up ", -1, (Style){th.faint, th.bg, 0, 0});
     if (kind == PK_GREP && w > 30) text(y + H - 1, x + 2, w - 4, " Alt+R regex  Alt+Enter split ", -1, (Style){isre ? th.accent : th.faint, th.bg, 0, 0});
     if (pvw) {
         int px = x + w, pw = W - w; frame(y, px, H, pw, bd, in, NULL);

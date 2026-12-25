@@ -84,6 +84,9 @@ A project can have its own `.ignore` file. `!name` shows something again.
 Letters next to file names, in tabs, the status line, the explorer and the file lists, are git's:
 **M** modified, **A** added, **U** untracked, **D** deleted, **R** renamed, **!** conflict. A folder shows what changed inside it.
 
+On a line changed since the last commit, the percentage in the status line is underlined:
+green added, blue changed, red deleted. Alt+J / K goes to the next / previous change.
+
 ## 6. Safety
 
 - Files that need root: just edit and save. It asks, then sudo asks.

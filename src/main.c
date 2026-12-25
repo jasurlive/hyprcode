@@ -67,7 +67,7 @@ static void events(bool flush) {
 }
 static void usage(void) {
     puts("hyprcode " HC_VERSION " - fast insert-first code editor\n\n"
-         "  hc                    open this folder\n  hc FILE...            open files (FILE:LINE:COL works)\n  hc +LINE FILE         open at a line\n  hc FOLDER             open a folder\n  command | hc -        read from a pipe\n\n"
+         "  hc                    explore this folder\n  hc FILE...            open files (FILE:LINE:COL works)\n  hc *                  open every file here\n  hc +LINE FILE         open at a line\n  hc FOLDER             explore a folder\n  command | hc -        read from a pipe\n\n"
          "  --health              check language servers, formatters and clipboard\n  --version, --help\n\nPress F1 inside for the keys.");
 }
 int main(int argc, char **argv) {
@@ -109,12 +109,13 @@ int main(int argc, char **argv) {
         if (b && !first) first = b;
         free(a); free(f); line = -1;
     }
+    bool explore = !first && !pipein;               // no file to edit: show the folder
     if (!first) { first = buf_new(NULL); if (piped.n) buf_replace(first, 0, 0, piped.p, piped.n); }
     sfree(&piped);
     char openerr[sizeof ed.msg]; memcpy(openerr, ed.msg, sizeof openerr); int ek = ed.msgk;
     term_init(pipein);
     view_open(first); view_fix(ed.v);
-    if (dir || (!args.n && !pipein)) picker_open(PK_FILES, "files", ed.cwd);
+    if (explore) picker_open(PK_EXPLORE, NULL, ed.cwd);
     if (*openerr) { memcpy(ed.msg, openerr, sizeof openerr); ed.msgk = ek; }
     draw_all();
     // the first frame is on screen: now start what isn't needed to begin typing
