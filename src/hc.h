@@ -1,4 +1,4 @@
-// hyprcode - a small, fast, insert-first modal editor. Shared types and API.
+// hyprcode - a small, fast, modal editor. Shared types and API.
 #pragma once
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE

@@ -14,11 +14,13 @@ class Ctx:
         self.env = {k: v for k, v in os.environ.items() if k not in ('WAYLAND_DISPLAY', 'DISPLAY')}
         self.env.update(HOME=self.d, XDG_CONFIG_HOME=self.d + '/c', XDG_STATE_HOME=self.d + '/s', XDG_DATA_HOME=self.d + '/data', TERM='xterm-256color', COLORTERM='truecolor', LANG='C.UTF-8',
                         HYPRCODE_COLORS=self.d + '/colors', ASAN_OPTIONS='detect_leaks=0:log_path=' + self.d + '/asan', UBSAN_OPTIONS='print_stacktrace=1:log_path=' + self.d + '/asan')
+        self.cfg('')
     def w(self, n, s):
         f = os.path.join(self.p, n); os.makedirs(os.path.dirname(f), exist_ok=True)
         open(f, 'wb').write(s if isinstance(s, bytes) else s.encode()); return f
     def r(self, n): return open(os.path.join(self.p, n), 'rb').read().decode('utf8', 'surrogateescape')
-    def cfg(self, s): os.makedirs(self.d + '/c/hyprcode', exist_ok=True); open(self.d + '/c/hyprcode/config.toml', 'w').write(s)
+    def cfg(self, s, insert=True):                 # most tests type straight away, so they start in Insert mode
+        os.makedirs(self.d + '/c/hyprcode', exist_ok=True); open(self.d + '/c/hyprcode/config.toml', 'w').write(('[editor]\nstart-in-insert = true\n' if insert else '') + s)
     def run(self, *a, **k): t = Term([BIN, *a], self.p, self.env, **k); self.t.append(t); t.pump(0.15); return t
     def edit(self, text, keys, name='a.txt', want=None):
         """open a file, press keys, save, compare"""
@@ -36,7 +38,10 @@ class Ctx:
 @test
 def typing_and_save(c): c.edit('', ['=hello', 'ret', '=world'], want='hello\nworld\n')
 @test
-def starts_in_insert(c): c.w('a.txt', 'x\n'); assert 'INSERT' in c.run('a.txt').text()
+def starts_in_normal(c):
+    c.w('a.txt', 'x\n'); c.cfg('', insert=False); t = c.run('a.txt'); assert 'NORMAL' in t.row(29), t.text(); t.send('esc'); assert 'INSERT' in t.row(29), t.text()
+@test
+def start_in_insert_option(c): c.w('a.txt', 'x\n'); assert 'INSERT' in c.run('a.txt').row(29)
 @test
 def typing_replaces_selection(c): c.edit('hello world\n', ['C-S-right', '=bye'], want='bye world\n')
 @test

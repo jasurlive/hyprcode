@@ -66,7 +66,7 @@ static void events(bool flush) {
     }
 }
 static void usage(void) {
-    puts("hyprcode " HC_VERSION " - fast insert-first code editor\n\n"
+    puts("hyprcode " HC_VERSION " - fast modal code editor\n\n"
          "  hc                    explore this folder\n  hc FILE...            open files (FILE:LINE:COL works)\n  hc *                  open every file here\n  hc +LINE FILE         open at a line\n  hc FOLDER             explore a folder\n  command | hc -        read from a pipe\n\n"
          "  --health              check language servers, formatters and clipboard\n  --version, --help\n\nPress F1 inside for the keys.");
 }

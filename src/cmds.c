@@ -852,7 +852,7 @@ Buf *open_path(const char *p) {
     if (!b) return NULL;
     view_open(b);
     if (old && old != b && !old->path && !old->title && !tx_len(&old->t) && !buf_modified(old)) { for (int i = 0; i < ed.bufs.n; i++) if (ed.bufs.v[i] == old) { close_buf(old, true); break; } }
-    if (cfg.start_insert && !ed.pend[0].k) ed.mode = ed.mode == SELECT ? NORMAL : ed.mode;
+    if (!ed.pend[0].k) ed.mode = ed.mode == SELECT ? NORMAL : ed.mode;
     buf_check_disk(b);
     return b;
 }

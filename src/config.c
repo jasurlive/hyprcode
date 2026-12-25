@@ -10,7 +10,7 @@ enum { S_BOOL, S_INT };
 static const struct { const char *name; int t; size_t off; int def; const char *help; } SET[] = {
 #define B(n, f, d, h) {n, S_BOOL, offsetof(Config, f), d, h}
 #define I(n, f, d, h) {n, S_INT, offsetof(Config, f), d, h}
-    B("start-in-insert", start_insert, 1, "open files ready to type"),
+    B("start-in-insert", start_insert, 0, "start in Insert mode, ready to type"),
     B("normal-readonly", normal_ro, 1, "Normal mode only looks, moves and copies; false = Helix style d/c/p/u/... keys"),
     B("relative-numbers", relnum, 1, "line numbers count from the cursor"),
     B("cursorline", cursorline, 1, "highlight the current line"),

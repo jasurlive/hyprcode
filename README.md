@@ -47,7 +47,7 @@ All keys: [KEYBINDINGS.md](KEYBINDINGS.md). More help: [GUIDE.md](GUIDE.md). You
 
 ## What it does
 
-- Opens ready to type. Typing replaces a selection, as nature intended.
+- Opens in Normal mode, press Esc or `i` to type (`start-in-insert = true` skips that). Typing replaces a selection, as nature intended.
 - Colours for 40+ languages, built in.
 - Many cursors, splits, tabs, mouse.
 - Suggestions, errors, rename, format (with a language server).
