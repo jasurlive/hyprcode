@@ -1,5 +1,9 @@
 # hyprcode
 
+<img width="60%" alt="image" src="https://github.com/user-attachments/assets/ef58858f-a11f-4d70-b52f-caf463d6f60f" />
+
+<img width="60%" alt="image" src="https://github.com/user-attachments/assets/50f51e5f-9aab-403b-83df-58352d2f9fc2" />
+
 A code editor for the terminal. Small, fast, quiet.
 
 You open it and type. Groundbreaking, we know.
