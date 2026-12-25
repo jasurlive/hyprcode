@@ -161,7 +161,12 @@ def helix_editing(c):
 @test
 def goto_and_count(c): c.edit('1\n2\n3\n4\n5\n', ['esc', '3', 'j', 'i', '=x'], want='1\n2\n3\nx4\n5\n'); c.edit('1\n2\n3\n', ['esc', ':', '=3', 'ret', 'i', '=x'], want='1\n2\nx3\n'); c.edit('1\n2\n', ['esc', 'g', 'e', 'i', '=x'], want='1\nx2\n')
 @test
-def whichkey(c): c.w('a.txt', 'x\n'); t = c.run('a.txt'); t.send('esc'); t.type(' '); assert 'Find file in this folder' in t.text(), t.text()
+def whichkey(c):
+    c.w('a.txt', 'x\n'); t = c.run('a.txt'); t.send('esc'); assert t.vis; bg = [[x[2] for x in r] for r in t.g]
+    t.type(' '); assert 'Find file in this folder' in t.text() and not t.vis, t.text()
+    ys = [y for y in range(1, t.rows - 1) if t.g[y][t.cols // 2][2] != bg[y][t.cols // 2]]; xs = [x for x in range(t.cols) if t.g[ys[1]][x][2] != bg[ys[1]][x]]
+    assert abs(ys[0] - (t.rows - 2 - ys[-1])) <= 1 and abs(xs[0] - (t.cols - 1 - xs[-1])) <= 1, (ys, xs, t.text())
+    t.send('esc'); assert t.vis and 'Find file in this folder' not in t.text(), t.text()
 
 @test
 def space_menu(c):

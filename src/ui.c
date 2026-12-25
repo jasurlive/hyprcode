@@ -404,9 +404,10 @@ void whichkey_draw(void) {
         kw = MAX(kw, strwidth(it[n].k, (int)strlen(it[n].k))); w = MAX(w, (int)strlen(it[n].d)); n++;
     }
     if (!n) return;
-    int cw = kw + w + 4, rows = MIN(n > 12 && COLS > 2 * cw + 6 ? (n + 1) / 2 : n, MAX(3, ROWS - 6)), cols = MIN((n + rows - 1) / rows, MAX(1, (COLS - 4) / cw)); w = cols * cw + 2; int y = ROWS - 3 - rows, x = MAX(0, COLS - w - 1);
+    int cw = kw + w + 4, rows = MIN(n > 12 && COLS > 2 * cw + 6 ? (n + 1) / 2 : n, MAX(3, ROWS - 6)), cols = MIN((n + rows - 1) / rows, MAX(1, (COLS - 4) / cw)); w = cols * cw + 2; int y = MAX(0, (ROWS - 3 - rows) / 2), x = MAX(0, (COLS - w) / 2);   // centred above the status line
     frame(y, x, rows + 2, w, (Style){th.border, th.panel, 0, 0}, (Style){th.fg, th.panel, 0, 0}, NULL);
     for (int i = 0; i < n && i / rows < cols; i++) { int cy = y + 1 + i % rows, bx = x + 2 + i / rows * cw; text(cy, bx, kw, it[i].k, -1, (Style){th.accent, th.panel, 0, AT_BOLD}); text(cy, bx + kw + 2, w, it[i].d, -1, (Style){th.fg, th.panel, 0, 0}); }
+    term_cursor(-1, 0, 2);                          // the text cursor would shine through the menu
 }
 
 // ── help ──
