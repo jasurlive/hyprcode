@@ -1,6 +1,6 @@
 # hyprcode
 
-<img width="60%" alt="image" src="https://github.com/user-attachments/assets/ef58858f-a11f-4d70-b52f-caf463d6f60f" />
+<img width="60%" alt="image" src="https://github.com/user-attachments/assets/d77f50e4-8ea7-4598-9c1a-f329a30e5de8" />
 
 <img width="60%" alt="image" src="https://github.com/user-attachments/assets/50f51e5f-9aab-403b-83df-58352d2f9fc2" />
 
