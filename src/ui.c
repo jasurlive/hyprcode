@@ -417,7 +417,7 @@ static void help_draw(void) {
         "#Files", "Ctrl+S|save", "Ctrl+P|find file", "Alt+F|search in all files", "Ctrl+E|explorer", "Ctrl+O|open files", "Ctrl+R|recent files", "Ctrl+Left/Right|previous / next tab", "Ctrl+Q|close tab, quit on the last", "Ctrl+X|cut, or quit", "Alt+P|every command", "Alt+T|reopen closed tab",
         "#Edit", "Ctrl+C / V|copy / paste", "Ctrl+Z / Y|undo / redo", "Alt+C or Ctrl+/|comment", "Alt+Up/Down|move line", "Alt+Shift+Down|copy line down", "Alt+Enter|new line below", "Alt+Shift+F|format",
         "#Select", "Shift+arrows|select", "Ctrl+L|line", "Ctrl+D|next match, new cursor", "Alt+L|all matches", "Ctrl+Alt+Up/Down|cursor above / below", "Alt+Click|add cursor", "Alt+Shift+Right|grow selection",
-        "#Move", "Alt+Left/Right|word", "Ctrl+Up/Down|block", "Ctrl+Home/End|file start / end", "Ctrl+B|matching bracket", "Alt+, / .|jump back / forward", "Alt+J / K|next / previous git change",
+        "#Move", "Alt+Left/Right|word", "Ctrl+Up/Down|block or git change", "Ctrl+Home/End|file start / end", "Ctrl+B|matching bracket", "Alt+, / .|jump back / forward", "Alt+J / K|next / previous git change",
         "#Find", "Ctrl+F|find", "Enter / Shift+Enter|next / previous", "Alt+R|replace", "F3|next match",
         "#nano", "Ctrl+K|cut line, again for more", "Ctrl+U|paste", "Alt+G|go to line", "Alt+X|key bar", "F5|run", "Esc Space Enter|terminal", "#Code", "Ctrl+Space|suggestions", "Alt+D|documentation", "F12|definition", "Shift+F12|usages", "F2|rename", "Alt+A|quick fix", "F8|next problem", "Ctrl+T|symbols",
         "#Modes", "Esc|Normal mode and back", "Esc Space|menu", ":|command line (Normal)", "Ctrl+\\|split, F6 next split"};

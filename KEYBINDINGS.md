@@ -105,7 +105,7 @@ Alt+Space opens the same menu while you type, if your desktop hasn't claimed it.
 | Key | What |
 |---|---|
 | Alt+← / → | Word |
-| Ctrl+↑ / ↓ | Block |
+| Ctrl+↑ / ↓ | Block, or git change if one comes first |
 | Ctrl+Home / End | File start / end |
 | Ctrl+B | Matching bracket |
 | Alt+, / . | Jump back / forward |

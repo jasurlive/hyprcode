@@ -178,6 +178,11 @@ def space_menu(c):
 def find(c):
     c.w('a.txt', 'foo\nbar\nFoo\n'); t = c.run('a.txt'); t.send('C-f'); t.type('foo'); assert '1/2' in t.text(), t.text(); t.send('ret'); assert '2/2' in t.text(); t.send('S-ret'); assert '1/2' in t.text(); t.send('ret', 'esc'); t.type('x'); t.send('C-s'); assert c.r('a.txt') == 'foo\nbar\nx\n'
 @test
+def current_match_stands_out(c):
+    c.w('a.txt', 'foo\nbar\nfoo\nfoo\n'); t = c.run('a.txt'); x = t.row(0).index('foo'); t.send('C-f'); t.type('foo'); at = lambda y: [t.g[y][x + i][2] for i in range(3)]
+    now, other, plain = at(0), at(2), at(1); assert len({*now}) == len({*other}) == 1 and now != other and other == at(3) and other != plain and now != plain, t.text()
+    t.send('ret'); assert at(2) == now and at(0) == at(3) == other, t.text(); t.send('esc'); assert at(2) == now and at(0) == other, t.text()
+@test
 def replace(c):
     c.edit('a.b a.b a.b\n', ['C-h', '=a.b', 'tab', '=x', 'ret', 'C-ret', 'esc'], want='x x x\n'); c.edit('k=v j=w\n', ['C-h', 'A-r', '=(\\w)=(\\w)', 'tab', '=$2:$1', 'C-ret', 'esc'], want='v:k w:j\n'); c.edit('a a\n', ['C-h', '=a', 'tab', '=b', 'C-ret', 'esc', 'C-z'], want='a a\n')
 @test
@@ -273,6 +278,15 @@ def change_colors_percentage(c):
     s.append(fg())
     for _ in range(3): t.send('A-j'); s.append(fg())
     assert len(set(s)) == 4, (s, t.text()); t.send('down'); t.send('down'); assert fg() == s[0], (s, t.text())
+@test
+def block_jump_stops_at_changes(c):
+    g = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=c.p, check=True, capture_output=True, env=c.env); g('init', '-b', 'trunk')
+    L = ['', *['x%d' % i for i in range(9)]] * 3; at = lambda: int(t.row(29).split(':')[0].split()[-1])
+    def walk(k): s = [at()]; [(t.send(k), s.append(at())) for _ in range(12)]; return [y for i, y in enumerate(s) if not i or y != s[i - 1]]
+    c.w('a.txt', '\n'.join(L) + '\n'); g('add', '.'); g('commit', '-m', 'x'); t = c.run('a.txt'); t.pump(0.4); down = walk('C-down'); up = walk('C-up'); t.kill()
+    L[5] = 'CHANGED'; L[15] = 'CHANGED'; c.w('a.txt', '\n'.join(L) + '\n'); t = c.run('a.txt'); t.pump(0.4)
+    assert walk('C-down') == sorted({*down, 6, 16}), (down, t.text()); assert walk('C-up') == sorted({*up, 6, 16}, reverse=True), (up, t.text())
+    t.send('C-home', 'down', 'down'); t.type('Z'); t.send('C-home', 'C-down'); assert at() <= 3, t.text(); t.send('C-end', 'C-S-up'); assert 'lines' in t.row(29) or 'selected' in t.row(29), t.text()
 @test
 def pipes(c): c.w('a.txt', 'b\na\n'); t = c.run('a.txt'); t.send('C-a', 'esc', ':'); t.type('pipe sort -r | tr a-z A-Z'); t.send('ret'); t.pump(0.3); t.send('C-s'); assert c.r('a.txt') == 'B\nA\n', c.r('a.txt')
 @test

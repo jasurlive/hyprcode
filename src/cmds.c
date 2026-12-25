@@ -114,8 +114,19 @@ static void c_wright(const char *a) { (void)a; move(m_wright); }
 static void c_home(const char *a) { (void)a; move(m_home); }
 static void c_bol(const char *a) { (void)a; move(m_bol); }
 static void c_end(const char *a) { (void)a; move(ed.mode == INSERT ? m_eol : m_eol_n); }
-static void c_pnext(const char *a) { (void)a; move(m_pnext); }
-static void c_pprev(const char *a) { (void)a; move(m_pprev); }
+// blocks, and the git changes on the way
+static size_t change_stop(Buf *b, size_t p, size_t q) {      // the first change between p and q, or q
+    int l = tx_line(&b->t, p), last = tx_lines(&b->t) - 1; bool down = q > p;
+    for (int i = 0; i < b->hunks.n; i++) {
+        int h = MIN(b->hunks.v[i].b, last); size_t s = tx_bol(&b->t, h);
+        if (down ? h > l && s < q : h < l && s > q) q = s;
+    }
+    return q;
+}
+static size_t m_bnext(Buf *b, size_t p) { return change_stop(b, p, m_pnext(b, p)); }
+static size_t m_bprev(Buf *b, size_t p) { return change_stop(b, p, m_pprev(b, p)); }
+static void c_pnext(const char *a) { (void)a; if (B_->git_due) git_diff(B_); move(m_bnext); }
+static void c_pprev(const char *a) { (void)a; if (B_->git_due) git_diff(B_); move(m_bprev); }
 static void to_pos(size_t p) { bool e = extending(); if (e) { put_cursor(psel(V), p, true); psel(V)->goal = -1; } else goto_pos(p, p); }
 static void c_top(const char *a) { (void)a; int l = ed.count; ed.count = 0; to_pos(l ? tx_bol(TX, MIN(l, tx_lines(TX)) - 1) : 0); }
 static void c_bottom(const char *a) { (void)a; to_pos(ed.mode == INSERT ? tx_len(TX) : tx_bol(TX, MAX(0, tx_lines(TX) - 1 - (tx_len(TX) && tx_at(TX, tx_len(TX) - 1) == '\n')))); }

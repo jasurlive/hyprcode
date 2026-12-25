@@ -377,7 +377,8 @@ static void draw_view(View *v, bool solo) {
             Style s = th.tok[g->i < ln ? tk.v[g->i] : 0];
             s.bg = lbg;
             while (h2 < hits.n && hits.v[h2].h <= p) h2++;
-            if (h2 < hits.n && hits.v[h2].a <= p) { s.bg = th.faint; s.fg = th.strong; }
+            bool hit = h2 < hits.n && hits.v[h2].a <= p, now = hit && v->s.n == 1 && hits.v[h2].a == sfrom(psel(v)) && hits.v[h2].h == sto(psel(v));
+            if (hit) s.bg = th.sel;                 // the other matches stay quiet
             while (si < v->s.n && sto(&v->s.v[si]) < p) si++;
             bool cur = false;
             for (int q = si; q < v->s.n && sfrom(&v->s.v[q]) <= p; q++) {
@@ -385,7 +386,8 @@ static void draw_view(View *v, bool solo) {
                 if (p >= sfrom(e) && p < sto(e)) s.bg = th.sel;
                 if (cur_pos(b, e) == p && (q != v->pri || !act)) cur = true;
             }
-            if (p == br2 || (p == br && br2 != SIZE_MAX)) { s.at |= AT_BOLD; s.fg = th.accent; if (s.bg == lbg) s.bg = th.border; }
+            if (now) { s.bg = th.yellow; s.fg = th.bg; s.at = AT_BOLD; }     // the match you are on
+            else if (p == br2 || (p == br && br2 != SIZE_MAX)) { s.at |= AT_BOLD; s.fg = th.accent; if (s.bg == lbg) s.bg = th.border; }
             for (int d = 0; dg && d < b->diags.n; d++) { Diag *e = &b->diags.v[d]; if (p >= e->a && p < MAX(e->b, e->a + 1) && e->sev <= 3) { s.at |= AT_CURL; s.ul = sevcol(e->sev); break; } }
             if (cur && act) { s.bg = th.accent; s.fg = th.on_accent; }
             unsigned char c = (unsigned char)S[g->i];
